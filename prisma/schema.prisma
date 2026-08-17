@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Users & auth ----------
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  avatar       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  stats        Statistics?
+  gamePlayers  GamePlayer[]
+
+  @@index([email])
+}
+
+model Statistics {
+  id                String @id @default(cuid())
+  userId            String @unique
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  gamesPlayed       Int @default(0)
+  wins              Int @default(0)
+  losses            Int @default(0)
+  totalScore        Int @default(0)
+  civilWins         Int @default(0)
+  undercoverWins    Int @default(0)
+  playersEliminated Int @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- Game ----------
+
+enum GameStatus {
+  LOBBY
+  REVEAL
+  CLUES
+  DISCUSSION
+  VOTING
+  RESULTS
+  NEXT_ROUND
+  GAME_OVER
+}
+
+enum PlayerRole {
+  CIVIL
+  UNDERCOVER
+}
+
+model Game {
+  id        String     @id @default(cuid())
+  code      String     @unique // short shareable join code, e.g. "X7K9"
+  status    GameStatus @default(LOBBY)
+
+  // The host is whichever GamePlayer has isHost=true — no separate FK here,
+  // to avoid two sources of truth if host migrates (e.g. original host leaves).
+
+  // config, set by host in lobby
+  maxPlayers       Int    @default(10)
+  undercoverCount  Int    @default(1)
+  difficulty       String @default("medium")
+  category         String @default("random")
+  clueSeconds      Int    @default(60)
+  discussionSeconds Int   @default(90)
+  votingSeconds     Int   @default(45)
+
+  themeId   String?
+  theme     Theme?  @relation(fields: [themeId], references: [id])
+
+  currentRound Int @default(1)
+  winner       String? // "CIVIL" | "UNDERCOVER"
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  startedAt DateTime?
+  endedAt   DateTime?
+
+  players GamePlayer[]
+  rounds  Round[]
+
+  @@index([code])
+}
+
+model GamePlayer {
+  id        String  @id @default(cuid())
+  gameId    String
+  game      Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  guestId   String? // stable client-side id for guests (from the `identity` cookie), used to reconnect
+  guestName String? // set when playing without an account
+  socketId  String?
+
+  role      PlayerRole?
+  word      String? // secret word assigned to this player, never sent to other players
+  isHost    Boolean @default(false)
+  isAlive   Boolean @default(true)
+  isConnected Boolean @default(true)
+  disconnectedAt DateTime?
+  joinOrder Int     @default(0)
+
+  scoreEarned Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  clues     Clue[]
+  votesGiven Vote[] @relation("VotesGiven")
+  votesReceived Vote[] @relation("VotesReceived")
+
+  @@unique([gameId, userId])
+  @@unique([gameId, guestId])
+  @@index([gameId])
+}
+
+model Round {
+  id        String   @id @default(cuid())
+  gameId    String
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  number    Int
+  createdAt DateTime @default(now())
+  eliminatedPlayerId String?
+
+  clues Clue[]
+  votes Vote[]
+
+  @@unique([gameId, number])
+}
+
+model Clue {
+  id           String     @id @default(cuid())
+  roundId      String
+  round        Round      @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  gamePlayerId String
+  gamePlayer   GamePlayer @relation(fields: [gamePlayerId], references: [id], onDelete: Cascade)
+  text         String
+  order        Int
+  createdAt    DateTime   @default(now())
+
+  @@unique([roundId, gamePlayerId])
+}
+
+model Vote {
+  id           String     @id @default(cuid())
+  roundId      String
+  round        Round      @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  voterId      String
+  voter        GamePlayer @relation("VotesGiven", fields: [voterId], references: [id], onDelete: Cascade)
+  targetId     String
+  target       GamePlayer @relation("VotesReceived", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@unique([roundId, voterId])
+}
+
+// ---------- AI-generated themes ----------
+
+model Theme {
+  id             String   @id @default(cuid())
+  category       String
+  civilWord      String
+  undercoverWord String
+  difficulty     String   @default("medium")
+  source         String   @default("ai") // "ai" | "fallback"
+  usageCount     Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  games Game[]
+
+  @@unique([civilWord, undercoverWord])
+  @@index([category, difficulty])
+}

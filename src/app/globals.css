@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b0a14;
+  --surface: #16142a;
+  --surface-2: #1e1b3a;
+  --border: #2c2850;
+  --foreground: #f4f2ff;
+  --muted: #9c97c4;
+  --primary: #7c3aed;
+  --primary-hover: #8b5cf6;
+  --civil: #22c55e;
+  --undercover: #ef4444;
+  --warning: #f59e0b;
+  --danger: #ef4444;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-civil: var(--civil);
+  --color-undercover: var(--undercover);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(ellipse at top, #1a1735 0%, var(--background) 55%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+}
+
+@layer components {
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-semibold
+      transition-all duration-150 active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none
+      select-none touch-manipulation;
+  }
+  .btn-primary {
+    @apply text-white shadow-lg shadow-purple-900/40;
+    background: linear-gradient(135deg, var(--primary), #5b21b6);
+  }
+  .btn-primary:active {
+    background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+  }
+  .btn-secondary {
+    @apply bg-surface-2 text-foreground border border-border;
+  }
+  .btn-danger {
+    @apply text-white;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+  }
+  .btn-ghost {
+    @apply bg-transparent text-muted hover:text-foreground;
+  }
+  .card {
+    @apply rounded-3xl border border-border bg-surface p-5 shadow-xl shadow-black/20;
+  }
+  .input {
+    @apply w-full rounded-2xl border border-border bg-surface-2 px-4 py-3.5 text-base text-foreground
+      placeholder:text-muted outline-none transition-colors focus:border-primary;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-muted;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+  .screen {
+    @apply mx-auto flex w-full max-w-md flex-1 flex-col px-5 pb-8 pt-6;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.animate-pop-in {
+  animation: pop-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(124, 58, 237, 0);
+  }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
