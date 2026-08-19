@@ -45,10 +45,10 @@ export default function GamePage() {
         <div className="card w-full">
           <p className="text-lg font-semibold">Impossible de rejoindre</p>
           <p className="mt-2 text-sm text-muted">{game.error ?? "Cette partie n'existe pas ou plus."}</p>
-          <Link href={`/join?code=${code}`} className="btn-primary mt-5 w-full">
+          <Link href={`/games/undercover/join?code=${code}`} className="btn-primary mt-5 w-full">
             Essayer de rejoindre
           </Link>
-          <Link href="/" className="btn-ghost mt-2 w-full">
+          <Link href="/games/undercover" className="btn-ghost mt-2 w-full">
             Retour à l&apos;accueil
           </Link>
         </div>
@@ -74,7 +74,7 @@ export default function GamePage() {
                 onStart={game.startGame}
                 onLeave={async () => {
                   await game.leaveGame();
-                  router.push("/");
+                  router.push("/games/undercover");
                 }}
                 error={game.error}
               />
@@ -118,7 +118,7 @@ export default function GamePage() {
                 playerId={playerId}
                 onLeave={async () => {
                   await game.leaveGame();
-                  router.push("/");
+                  router.push("/games/undercover");
                 }}
               />
             );

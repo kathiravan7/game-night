@@ -58,7 +58,7 @@ export default function CreateGamePage() {
         discussionSeconds,
         votingSeconds,
       });
-      if (code) router.push(`/game/${code}`);
+      if (code) router.push(`/games/undercover/game/${code}`);
     } finally {
       setSubmitting(false);
     }
@@ -67,7 +67,7 @@ export default function CreateGamePage() {
   return (
     <main className="screen">
       <div className="mb-6 flex items-center gap-3">
-        <Link href="/" className="btn-ghost !px-2 !py-2">
+        <Link href="/games/undercover" className="btn-ghost !px-2 !py-2">
           ←
         </Link>
         <h1 className="text-2xl font-bold">Créer une partie</h1>

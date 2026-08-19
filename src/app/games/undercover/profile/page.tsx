@@ -33,15 +33,15 @@ export default function ProfilePage() {
             Crée un compte pour sauvegarder tes statistiques et apparaître au classement.
           </p>
           <div className="mt-5 space-y-2">
-            <Link href="/register" className="btn-primary w-full">
+            <Link href="/games/undercover/register" className="btn-primary w-full">
               Créer un compte
             </Link>
-            <Link href="/login" className="btn-secondary w-full">
+            <Link href="/games/undercover/login" className="btn-secondary w-full">
               J&apos;ai déjà un compte
             </Link>
           </div>
         </div>
-        <Link href="/" className="mt-6 text-sm text-muted underline">
+        <Link href="/games/undercover" className="mt-6 text-sm text-muted underline">
           Retour à l&apos;accueil
         </Link>
       </main>
@@ -54,7 +54,7 @@ export default function ProfilePage() {
   return (
     <main className="screen">
       <div className="mb-6 flex items-center gap-3">
-        <Link href="/" className="btn-ghost !px-2 !py-2">
+        <Link href="/games/undercover" className="btn-ghost !px-2 !py-2">
           ←
         </Link>
         <h1 className="text-2xl font-bold">Profil</h1>
@@ -98,7 +98,7 @@ export default function ProfilePage() {
         className="btn-secondary w-full"
         onClick={async () => {
           await logout();
-          router.push("/");
+          router.push("/games/undercover");
         }}
       >
         Se déconnecter

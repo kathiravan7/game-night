@@ -13,8 +13,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Undercover",
-  description: "Le jeu de société Undercover, en ligne et en temps réel entre amis.",
+  title: {
+    default: "Game Night",
+    template: "%s · Game Night",
+  },
+  description: "Des jeux de société à jouer entre amis, en ligne ou sur un même téléphone.",
 };
 
 export const viewport: Viewport = {

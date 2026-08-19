@@ -1,48 +1,64 @@
-"use client";
 import Link from "next/link";
-import { useIdentity } from "@/hooks/useIdentity";
 
-export default function HomePage() {
-  const { identity, user, loading } = useIdentity();
+interface GameCard {
+  href: string;
+  emoji: string;
+  name: string;
+  tagline: string;
+  accent: string;
+  available: boolean;
+}
 
+const GAMES: GameCard[] = [
+  {
+    href: "/games/undercover",
+    emoji: "🕵️",
+    name: "UNDERCOVER",
+    tagline: "Jeu de bluff en temps réel — trouvez qui a un mot différent.",
+    accent: "from-violet-600 to-fuchsia-600",
+    available: true,
+  },
+  {
+    href: "/games/0-100",
+    emoji: "🔢",
+    name: "0 → 100",
+    tagline: "Jeu de classement secret — devinez l'ordre à partir d'un seul mot.",
+    accent: "from-amber-500 to-rose-600",
+    available: true,
+  },
+];
+
+export default function GameHubPage() {
   return (
-    <main className="screen items-center justify-between">
+    <main className="screen items-center">
       <div className="w-full pt-10 text-center">
-        <div className="animate-pop-in mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-4xl shadow-lg shadow-purple-900/50">
-          🕵️
-        </div>
-        <h1 className="mt-5 text-4xl font-black tracking-tight">UNDERCOVER</h1>
-        <p className="mt-2 text-muted">
-          Trouvez qui bluffe. Un jeu de mots secrets entre amis, en temps réel.
-        </p>
+        <h1 className="text-3xl font-black tracking-tight">🎮 GAME NIGHT</h1>
+        <p className="mt-2 text-muted">Choisissez votre jeu</p>
       </div>
 
-      <div className="w-full space-y-3">
-        <Link href="/create" className="btn-primary w-full text-lg">
-          🎮 Créer une partie
-        </Link>
-        <Link href="/join" className="btn-secondary w-full text-lg">
-          🔑 Rejoindre une partie
-        </Link>
-
-        <div className="flex gap-3 pt-2">
-          <Link href="/leaderboard" className="btn-secondary flex-1">
-            🏆 Classement
+      <div className="mt-8 w-full space-y-4">
+        {GAMES.map((game) => (
+          <Link
+            key={game.href}
+            href={game.href}
+            className="card animate-pop-in flex items-center gap-4 !p-5 transition-transform active:scale-[0.98]"
+          >
+            <div
+              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${game.accent} text-3xl shadow-lg`}
+            >
+              {game.emoji}
+            </div>
+            <div className="flex-1">
+              <div className="text-lg font-black tracking-tight">{game.name}</div>
+              <p className="mt-0.5 text-sm text-muted">{game.tagline}</p>
+            </div>
+            <div className="btn-primary !px-4 !py-2 !text-sm">Jouer</div>
           </Link>
-          {!loading && (identity?.kind === "user" ? (
-            <Link href="/profile" className="btn-secondary flex-1">
-              👤 {user?.username ?? "Profil"}
-            </Link>
-          ) : (
-            <Link href="/login" className="btn-secondary flex-1">
-              👤 Connexion
-            </Link>
-          ))}
-        </div>
+        ))}
       </div>
 
-      <p className="pt-8 text-center text-xs text-muted">
-        Jouable directement depuis le navigateur, sur téléphone comme sur ordinateur.
+      <p className="pt-10 text-center text-xs text-muted">
+        D&apos;autres jeux arriveront bientôt.
       </p>
     </main>
   );

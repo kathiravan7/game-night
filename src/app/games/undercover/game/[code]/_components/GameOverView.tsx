@@ -66,7 +66,7 @@ export function GameOverView({
         <button className="btn-primary w-full" onClick={onLeave}>
           Retour à l&apos;accueil
         </button>
-        <Link href="/leaderboard" className="btn-secondary w-full">
+        <Link href="/games/undercover/leaderboard" className="btn-secondary w-full">
           Voir le classement
         </Link>
       </div>

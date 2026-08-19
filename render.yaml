@@ -1,30 +1,57 @@
-databases:
-  - name: undercover-db
-    plan: basic-256mb
-    region: frankfurt
-    postgresMajorVersion: "16"
-
+# Configuration $0/mois : service web gratuit Render + Postgres gratuit externe
+# (Neon recommandé — voir la section "Hébergement à moindre coût" du README).
+# Pour passer à un hébergement toujours actif et plus robuste plus tard, voir
+# la variante commentée en bas de ce fichier.
 services:
   - type: web
     name: undercover
     runtime: node
-    plan: starter
+    plan: free
     region: frankfurt
     healthCheckPath: /
     buildCommand: npm install && npx prisma generate && npm run build
     startCommand: npx prisma migrate deploy && npm run start
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: undercover-db
-          property: connectionString
+        sync: false # coller ici l'URL de connexion Neon (ou autre Postgres externe)
       - key: JWT_SECRET
         generateValue: true
       - key: NODE_ENV
         value: production
       - key: AI_API_KEY
-        sync: false
+        sync: false # laisser vide = banque de mots locale, 0$ ; ou coller une clé OpenAI/Anthropic
       - key: AI_PROVIDER
         value: openai
       - key: AI_MODEL
         value: gpt-4o-mini
+
+# --- Variante "toujours actif" (~13$/mois), pour quand le trafic le justifie ---
+# databases:
+#   - name: undercover-db
+#     plan: basic-256mb
+#     region: frankfurt
+#     postgresMajorVersion: "16"
+# services:
+#   - type: web
+#     name: undercover
+#     runtime: node
+#     plan: starter          # au lieu de "free" : plus de mise en veille
+#     region: frankfurt
+#     healthCheckPath: /
+#     buildCommand: npm install && npx prisma generate && npm run build
+#     startCommand: npx prisma migrate deploy && npm run start
+#     envVars:
+#       - key: DATABASE_URL
+#         fromDatabase:
+#           name: undercover-db
+#           property: connectionString
+#       - key: JWT_SECRET
+#         generateValue: true
+#       - key: NODE_ENV
+#         value: production
+#       - key: AI_API_KEY
+#         sync: false
+#       - key: AI_PROVIDER
+#         value: openai
+#       - key: AI_MODEL
+#         value: gpt-4o-mini

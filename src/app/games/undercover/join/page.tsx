@@ -29,7 +29,7 @@ function JoinForm() {
         await playAsGuest(name);
       }
       const ok = await game.joinGame(gameCode, name);
-      if (ok) router.push(`/game/${gameCode}`);
+      if (ok) router.push(`/games/undercover/game/${gameCode}`);
     } finally {
       setSubmitting(false);
     }
@@ -38,7 +38,7 @@ function JoinForm() {
   return (
     <main className="screen">
       <div className="mb-6 flex items-center gap-3">
-        <Link href="/" className="btn-ghost !px-2 !py-2">
+        <Link href="/games/undercover" className="btn-ghost !px-2 !py-2">
           ←
         </Link>
         <h1 className="text-2xl font-bold">Rejoindre une partie</h1>

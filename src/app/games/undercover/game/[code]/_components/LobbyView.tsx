@@ -22,7 +22,7 @@ export function LobbyView({
   const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
   const [joinUrl] = useState(() =>
-    typeof window !== "undefined" ? `${window.location.origin}/join?code=${state.code}` : ""
+    typeof window !== "undefined" ? `${window.location.origin}/games/undercover/join?code=${state.code}` : ""
   );
 
   const canStart = state.players.length >= 3 && state.players.length <= state.config.maxPlayers;

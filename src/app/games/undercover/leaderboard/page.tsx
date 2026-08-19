@@ -25,7 +25,7 @@ export default function LeaderboardPage() {
   return (
     <main className="screen">
       <div className="mb-6 flex items-center gap-3">
-        <Link href="/" className="btn-ghost !px-2 !py-2">
+        <Link href="/games/undercover" className="btn-ghost !px-2 !py-2">
           ←
         </Link>
         <h1 className="text-2xl font-bold">🏆 Classement</h1>
